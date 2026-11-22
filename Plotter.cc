@@ -1659,14 +1659,24 @@ void Plotter::DrawCompare(Plot p){
     axisparent->GetXaxis()->SetLabelSize(0);
     TLatex latex;
     latex.SetNDC();
-    latex.DrawLatex(0.22, 0.30, "#bf{e}^{-}");     //0.19, 0.24
-    latex.DrawLatex(0.37, 0.34, "#mu^{-}");        //0.33, 0.24
-    latex.DrawLatex(0.44, 0.04, "#bf{jet charge}");//0.45, 0.04
-    latex.DrawLatex(0.66, 0.34, "#mu^{+}");        //0.69, 0.24
-    latex.DrawLatex(0.81, 0.30, "#bf{e}^{+}");     //0.84, 0.24
-    TGaxis *axis = new TGaxis(-1,0,1, 0,-1,1, 502);
+    TGaxis *axis = new TGaxis(-1,0, 1,0, -1,1, 502);
+    if(p.option.Contains("bcharge1")){ // for "type:5" CompareAndRatio, upper pad
+      latex.DrawLatex(0.22, 0.20, "#bf{e}^{-}");
+      latex.DrawLatex(0.37, 0.26, "#mu^{-}");
+      latex.DrawLatex(0.66, 0.26, "#mu^{+}");
+      latex.DrawLatex(0.81, 0.20, "#bf{e}^{+}");
+      axis->SetLabelSize(0);
+    }else if(p.option.Contains("bcharge2")){ // for "type:5" CompareAndRatio Compare, lower pad
+      latex.SetTextSize(latex.GetTextSize() * 2.0);
+      latex.DrawLatex(0.465, 0.17, "#bf{jet charge}");
+    }else{ // for "type:1" Compare
+      latex.DrawLatex(0.22, 0.30, "#bf{e}^{-}");     //0.19, 0.24
+      latex.DrawLatex(0.37, 0.34, "#mu^{-}");        //0.33, 0.24
+      latex.DrawLatex(0.44, 0.04, "#bf{jet charge}");//0.45, 0.04
+      latex.DrawLatex(0.66, 0.34, "#mu^{+}");        //0.69, 0.24
+      latex.DrawLatex(0.81, 0.30, "#bf{e}^{+}");     //0.84, 0.24
+    }
     axis->Draw();
-    //axis->SetBinLabel
   }
   _depth--;
 }
@@ -1956,14 +1966,15 @@ void Plotter::DrawError(Plot p){
 void Plotter::DrawCompareAndRatio(Plot p){
   PInfo("[Plotter::DrawCompareAndRatio] "+p.option);_depth++;
   if(!gPad) gROOT->MakeDefCanvas();
-  
+
   TVirtualPad* pad=gPad;
   pad->Divide(1,2);
   pad->cd(1);
   gPad->SetPad(0,0.35,1,1);
   gPad->SetBottomMargin(0.02);
   gPad->SetTopMargin(pad->GetTopMargin()/0.65);
-  DrawCompare(p.GetSubPlot(1));
+  TString bcharge = (p.histname.Contains("bChargeRaw")? "bcharge1": "");
+  DrawCompare((p + bcharge).GetSubPlot(1));
   TH1* axisparent=GetAxisParent();
   axisparent->GetXaxis()->SetLabelSize(0);
   axisparent->GetXaxis()->SetTitle("");
@@ -1975,23 +1986,32 @@ void Plotter::DrawCompareAndRatio(Plot p){
     if(p.option.Contains("title++")) pt->SetTextSize(pt->GetTextSize()*1.4);
     else if(p.option.Contains("title+")) pt->SetTextSize(pt->GetTextSize()*1.2);
   }
-  gPad->RedrawAxis();
-  gPad->Update();
+  if(!bcharge.Contains("bcharge")) gPad->RedrawAxis();
   gPad->Modified();
-  
+  gPad->Update();
+
   pad->cd(2);
   gPad->SetPad(0,0,1,0.365);
   gPad->SetTopMargin(0.02);
   gPad->SetBottomMargin(pad->GetBottomMargin()/0.35);
   gPad->SetGridx();gPad->SetGridy();
-  DrawRatio((p+"noleg").GetSubPlot(2));
+  bcharge.ReplaceAll("1", "2");
+  DrawRatio((p + "noleg" + bcharge).GetSubPlot(2));
   axisparent=GetAxisParent();
   if(axisparent){
     axisparent->SetTitle("");
     axisparent->GetYaxis()->SetNdivisions(505);
+    if(bcharge.Contains("bcharge2")){
+      axisparent->GetXaxis()->SetTickSize(0);
+      TGaxis *axis = new TGaxis(-1,axisparent->GetMinimum(), 1,axisparent->GetMinimum(), -1,1, 502, "S");
+      axis->SetTickSize(0.18);
+      axis->SetLabelSize(axis->GetLabelSize() * 2.3);
+      axis->Draw();
+    }
   }
-  gPad->Update();
   gPad->Modified();
+  gPad->Update();
+  gStyle->SetLineScalePS(1);
   _depth--;
 }
 void Plotter::DrawCompareAndSig(Plot p){
