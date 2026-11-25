@@ -348,6 +348,7 @@ void SKFlatPlotter::SetupSystematics(){
 
   AddSystematic("noweakweight", "DY Weak correction", Systematic::Type::ENVELOPE, "_noweakweight", "dy");
 
+  AddSystematic("theo_test", "experimental", Systematic::Type::MULTI, "isr dyscale");
   AddSystematic("theo", "theoretical", Systematic::Type::MULTI, "scale alphaS isr fsr pdf xsec notopptweight zptweight noweakweight");
   AddSystematic("theo_2b", "theoretical", Systematic::Type::MULTI, "scale alphaS isr fsr xsec notopptweight");
   AddSystematic("total", "total", Systematic::Type::MULTI, "exp theo");

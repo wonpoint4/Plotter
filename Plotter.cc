@@ -240,10 +240,10 @@ void Plotter::AddEntry(TString key){
   TPRegexp("([+-])").Substitute(key," $1","g");
   Sample entry;
   if(key.BeginsWith("^data")){
-    entry=Sample("data (sub.)","STACK",Style(kRed,-1,3001,"e2"),Style(kGreen,-1,3001,"e2"),Style(kBlue,-1,3001,"e2"),Style(kOrange,-1,3001,"e2"));
+    entry=Sample("data (sub.)","STACK",Style(kRed,-1,1001,"e2"),Style(kGreen,-1,1001,"e2"),Style(kBlue,-1,1001,"e2"),Style(kOrange,-1,1001,"e2"));
     key=key(1,key.Length()-1);
   }else if(key.BeginsWith("^")){
-    entry=Sample("simulation","STACK",Style(kRed,-1,3001,"e2"),Style(kGreen,-1,3001,"e2"),Style(kBlue,-1,3001,"e2"),Style(kOrange,-1,3001,"e2"));
+    entry=Sample("simulation","STACK",Style(kRed,-1,1001,"e2"),Style(kGreen,-1,1001,"e2"),Style(kBlue,-1,1001,"e2"),Style(kOrange,-1,1001,"e2"));
     key=key(1,key.Length()-1);
   }else if(key.BeginsWith("data")){
     entry=Sample("data (sub.)","SUM");
@@ -2472,7 +2472,7 @@ void Plotter::SavePlotCondor(TString plotkey,TString option){
   plotkey=ParseForCondorRun(plotkey);
   option=ParseForCondorRun(option);
   TString classname=ClassName();
-  system("condor_run -a jobprio=1 -a jobbatchname="+classname+" bash -c \\\"cd $PWD\\;export ROOT_HIST=0\\;echo -e \\'\\#include\\\\\\\""+classname+".cc\\\\\\\"\\\\n"+classname+" plotter\\;\\\\nplotter."+GetSetupStringForCondor()+"\\;\\\\nplotter.plotdir=\\\\\\\""+plotdir+"\\\\\\\"\\;\\\\nplotter.SavePlot\\(\\\\\\\""+plotkey+"\\\\\\\",\\\\\\\""+option+"\\\\\\\"\\)\\\\n.q\\'\\|root -l -b\\\" 2>&1 |grep -v MakeDefCanvas &");
+  system("condor_run -a RequestMemory=20000 -a jobprio=1 -a jobbatchname="+classname+" bash -c \\\"cd $PWD\\;export ROOT_HIST=0\\;echo -e \\'\\#include\\\\\\\""+classname+".cc\\\\\\\"\\\\n"+classname+" plotter\\;\\\\nplotter."+GetSetupStringForCondor()+"\\;\\\\nplotter.plotdir=\\\\\\\""+plotdir+"\\\\\\\"\\;\\\\nplotter.SavePlot\\(\\\\\\\""+plotkey+"\\\\\\\",\\\\\\\""+option+"\\\\\\\"\\)\\\\n.q\\'\\|root -l -b\\\" 2>&1 |grep -v MakeDefCanvas &");
   system("sleep 0.02");
 }
 void Plotter::SaveCanvas(TCanvas *c,TString path,bool delete_canvas){
